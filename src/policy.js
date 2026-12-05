@@ -19,6 +19,15 @@ export function canClose(member, roleIds) {
   return roleIds.some(id => member.roles.cache.has(id));
 }
 
+export function visibleRoleIds(channel) {
+  // Resolve effective channel permissions, including Administrator and denies,
+  // instead of treating every overwrite as an access grant.
+  return channel.guild.roles.cache
+    .filter(role => role.id !== channel.guild.id
+      && channel.permissionsFor(role)?.has(PermissionFlagsBits.ViewChannel))
+    .map(role => role.id);
+}
+
 // Preserve all inherited category overwrites; add member access without granting
 // SendMessages etc. to the owner (those remain determined by category/roles).
 export function ticketOverwrites(category, ownerId, botId) {

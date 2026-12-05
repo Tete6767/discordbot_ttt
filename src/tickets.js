@@ -1,5 +1,5 @@
 import { ChannelType, PermissionFlagsBits } from 'discord.js';
-import { ticketName, ticketOverwrites, topicFor, tokenFromTopic } from './policy.js';
+import { ticketName, ticketOverwrites, topicFor, tokenFromTopic, visibleRoleIds } from './policy.js';
 import { welcome, auditEmbed } from './ui.js';
 
 export class TicketService {
@@ -84,7 +84,16 @@ export class TicketService {
     const messages = await channel.messages.fetch({ after: '0', limit: 20 });
     if (messages.some(m => m.author.id === this.guild.client.user.id && m.components.some(
       r => r.components.some(c => c.customId === 'ticket:close')))) return;
-    await channel.send(welcome(ticket));
+    await this.guild.roles.fetch();
+    const roleIds = visibleRoleIds(channel);
+    // 70 snowflake mentions fit both Discord's 2,000-character message limit
+    // and its 100-role allowed_mentions limit, including the owner mention.
+    await channel.send(welcome(ticket, roleIds.slice(0, 70)));
+    for (let offset = 70; offset < roleIds.length; offset += 70) {
+      const batch = roleIds.slice(offset, offset + 70);
+      await channel.send({ content: batch.map(id => `<@&${id}>`).join(' '),
+        allowedMentions: { parse: [], users: [], roles: batch, repliedUser: false } });
+    }
   }
 
   async ensureLog(ticket, settings) {

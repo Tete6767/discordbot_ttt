@@ -82,12 +82,12 @@ export function consentPanel(token, typeName, text) {
     button(`ticket:cancel:${token}`, 'ยกเลิก'))] };
 }
 
-export function welcome(ticket) {
-  return { content: `<@${ticket.ownerId}>`, embeds: [new EmbedBuilder().setColor(0x57f287)
+export function welcome(ticket, roleIds = []) {
+  return { content: [`<@${ticket.ownerId}>`, ...roleIds.map(id => `<@&${id}>`)].join(' '), embeds: [new EmbedBuilder().setColor(0x57f287)
     .setTitle(`${ticket.typeName} #${String(ticket.number).padStart(3, '0')}`)
     .setDescription('แจ้งรายละเอียดที่ต้องการได้ในช่องนี้\nปิด Ticket ผ่านปุ่มได้เฉพาะ Role ที่ตั้งค่าไว้\nเมื่อยืนยันปิด ช่องและข้อความจะถูกลบถาวร')],
   components: [row(button('ticket:close', 'ปิด Ticket', ButtonStyle.Danger))],
-  allowedMentions: { users: [ticket.ownerId], roles: [], repliedUser: false } };
+  allowedMentions: { parse: [], users: [ticket.ownerId], roles: roleIds, repliedUser: false } };
 }
 
 export function auditEmbed(ticket, channelId) {
