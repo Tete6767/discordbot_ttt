@@ -1,0 +1,19 @@
+{
+  "name": "ttt-ticket-bot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Discord ticket bot with Thai admin panel and durable MongoDB storage",
+  "type": "module",
+  "engines": { "node": ">=24.18.0 <25" },
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "check": "node --check src/index.js && node --check src/bot.js && node --check src/ui.js && node --check src/store.js && node --check src/tickets.js && node --check src/policy.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "discord.js": "14.28.1",
+    "dotenv": "18.0.10",
+    "mongodb": "7.10.0"
+  }
+}
